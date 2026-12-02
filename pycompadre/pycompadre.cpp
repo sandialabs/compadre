@@ -760,7 +760,7 @@ public:
         if (input.ndim() != 2) {
             throw std::runtime_error("Number of dimensions of target_sites must be two");
         }
-        if (gmls_object->getGlobalDimensions()!=input.shape(1)) {
+        if ((size_t)gmls_object->getGlobalDimensions()!=input.shape(1)) {
             throw std::runtime_error("Second dimension of target_sites must be the same as GMLS spatial dimension");
         }
         if (source_window_sizes.ndim() != 1) {

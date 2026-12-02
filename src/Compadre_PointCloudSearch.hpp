@@ -947,6 +947,7 @@ class PointCloudSearch {
                 const size_t neighbors_found = trg_search.radiusSearchCustomCallback(this_source_coord, rrs, false /*not sorted*/);
                 compadre_kernel_assert_debug((neighbors_found==this_count) 
                         && "Number of targets found for a source site changed between counting and filling.");
+                (void)neighbors_found; // handle unused variable warning/error
             });
             Kokkos::fence();
 
