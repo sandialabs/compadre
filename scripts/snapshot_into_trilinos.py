@@ -64,6 +64,8 @@ def parse_arguments(argv):
     parser.add_argument("-d", "--dry-run", dest="dry_run", action="store_true",
                         default=False, help="Show what will happen, but don't "
                         "actually do it.")
+    parser.add_argument("--skip-commit", dest="skip_commit", action="store_true",
+                        default=False, help="Do not create a commit")
     return parser.parse_args(argv)
 
 
@@ -82,6 +84,10 @@ def test_parse_arguments():
     options = parse_arguments("-t /some/other/dir".split())
     assert (options.trilinos_dir == "/some/other/dir" and
             options.dry_run == False)
+    options = parse_arguments("-t /path/to/Trilinos -d --skip-commit".split())
+    assert (options.trilinos_dir == "/path/to/Trilinos" and
+            options.dry_run == True and
+            options.skip_commit == True)
 
 
 
@@ -188,7 +194,7 @@ def test_create_directory_variables(capfd):
 
 
 
-def create_snapshot_dir_args(orig_dir, dest_dir, dry_run=False):
+def create_snapshot_dir_args(orig_dir, dest_dir, dry_run=False, skip_commit=False):
     """
     Create the arguments to pass to the SnapshotDir utility from TriBITS.
 
@@ -214,6 +220,8 @@ def create_snapshot_dir_args(orig_dir, dest_dir, dry_run=False):
             "--clean-ignored-files-orig-dir")
     if dry_run:
         args += " --show-defaults"
+    if skip_commit:
+        args += " --skip-commit"
     return args.split(" ")
 
 
@@ -228,13 +236,19 @@ def test_create_snapshot_dir_args():
     expected = (f"--orig-dir {orig}/ --dest-dir {dest}/ --exclude kokkos "
                 "kokkos-kernels pycompadre scripts "
                 "setup.py "
+                "pyproject.toml "
                 "examples/Python_3D_Convergence.py.in "
                 "examples/__init__.py "
                 "examples/test_pycompadre.py "
+                ".github "
+                "cmake/CodeCoverage.cmake "
                 "--clean-ignored-files-orig-dir")
     assert args == expected.split()
     args = create_snapshot_dir_args(orig, dest, dry_run=True)
     expected += " --show-defaults"
+    assert args == expected.split()
+    args = create_snapshot_dir_args(orig, dest, dry_run=True, skip_commit=True)
+    expected += " --skip-commit"
     assert args == expected.split()
 
 
@@ -264,6 +278,7 @@ if __name__ == "__main__":
     (orig_dir, dest_dir) = create_directory_variables(options.trilinos_dir,
                                                       options.dry_run)
     success = snapshot(create_snapshot_dir_args(orig_dir, dest_dir,
-                                                options.dry_run))
+                                                options.dry_run,
+                                                options.skip_commit))
     return_code = 0 if success else 1
     sys.exit(return_code)
